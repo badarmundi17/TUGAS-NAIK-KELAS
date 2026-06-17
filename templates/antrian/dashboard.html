@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antrian Barang - Simple & Clean</title>
+    <!-- Google Fonts: Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --accent-primary: #6366f1;
+            --accent-primary-hover: #4f46e5;
+            --accent-success: #10b981;
+            --accent-warning: #f59e0b;
+            --accent-danger: #ef4444;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --glass-bg: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --shadow-glow: 0 0 25px rgba(99, 102, 241, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            background: radial-gradient(circle at top right, #1e1b4b, #0f172a);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Top Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            padding: 1.25rem 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .logo-section h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #a5b4fc, #6366f1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-section p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 0.2rem;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .live-clock {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #a5b4fc;
+            background: rgba(99, 102, 241, 0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-reset {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--accent-danger);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            padding: 0.5rem 1.2rem;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-reset:hover {
+            background: var(--accent-danger);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(239, 68, 68, 0.3);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .stat-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            padding: 1.5rem;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+        }
+
+        .stat-card.total::before { background: var(--accent-primary); }
+        .stat-card.waiting::before { background: var(--accent-warning); }
+        .stat-card.completed::before { background: var(--accent-success); }
+
+        .stat-info h3 {
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+        }
+
+        .stat-icon {
+            font-size: 2.2rem;
+            opacity: 0.3;
+        }
+
+        .stat-card.total .stat-icon { color: var(--accent-primary); }
+        .stat-card.waiting .stat-icon { color: var(--accent-warning); }
+        .stat-card.completed .stat-icon { color: var(--accent-success); }
+
+        /* Main Workspace Grid */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 968px) {
+            .workspace-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Cards Style */
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            margin-bottom: 2rem;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: #a5b4fc;
+            border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 0.75rem;
+        }
+
+        /* Active Call Area */
+        .active-caller-card {
+            text-align: center;
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            box-shadow: var(--shadow-glow);
+            position: relative;
+        }
+
+        .active-label {
+            display: inline-block;
+            background: rgba(99, 102, 241, 0.2);
+            color: #a5b4fc;
+            padding: 0.4rem 1.2rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .active-number {
+            font-size: 6rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ffffff, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1;
+            margin: 0.5rem 0;
+            letter-spacing: -2px;
+            text-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
+        }
+
+        .active-detail {
+            margin: 1rem 0 2rem;
+        }
+
+        .active-detail h4 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .active-detail p {
+            font-size: 1.05rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .active-actions {
+            display: flex;
+            justify-content: center;
+            gap: 1.25rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 14px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            border: none;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-success {
+            background: var(--accent-success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-outline {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+        }
+
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        /* Form Add Queue */
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.2);
+        }
+
+        .form-control::placeholder {
+            color: #475569;
+        }
+
+        textarea.form-control {
+            resize: none;
+        }
+
+        /* Waiting List Items */
+        .queue-list-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-height: 420px;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        /* Custom Scrollbar */
+        .queue-list-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        .queue-list-container::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.1);
+            border-radius: 10px;
+        }
+        .queue-list-container::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+
+        .queue-item {
+            background: rgba(30, 41, 59, 0.4);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 1rem 1.25rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .queue-item:hover {
+            background: rgba(30, 41, 59, 0.8);
+            border-color: rgba(99, 102, 241, 0.2);
+            transform: translateX(4px);
+        }
+
+        .queue-item-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .queue-badge {
+            background: rgba(99, 102, 241, 0.15);
+            color: #a5b4fc;
+            font-size: 1.2rem;
+            font-weight: 800;
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .queue-item-detail h5 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .queue-item-detail p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 0.1rem;
+        }
+
+        .queue-item-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: none;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .action-btn.btn-call {
+            background: rgba(99, 102, 241, 0.15);
+            color: #818cf8;
+        }
+
+        .action-btn.btn-call:hover {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .action-btn.btn-delete {
+            background: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+        }
+
+        .action-btn.btn-delete:hover {
+            background: var(--accent-danger);
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* History completed list */
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .history-item {
+            background: rgba(16, 185, 129, 0.05);
+            border: 1px solid rgba(16, 185, 129, 0.1);
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .history-number {
+            font-weight: 700;
+            color: var(--accent-success);
+        }
+
+        .history-text {
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        .history-time {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Notifications toast */
+        .notification-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast-alert {
+            background: var(--bg-secondary);
+            border-left: 4px solid var(--accent-primary);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            min-width: 300px;
+            animation: slideIn 0.3s ease-out forwards;
+        }
+
+        .toast-alert.success { border-left-color: var(--accent-success); }
+        .toast-alert.info { border-left-color: var(--accent-primary); }
+        .toast-alert.warning { border-left-color: var(--accent-warning); }
+        .toast-alert.danger { border-left-color: var(--accent-danger); }
+
+        @keyframes slideIn {
+            from { transform: translateX(120%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes fadeOut {
+            to { transform: translateY(-20px); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Notification Toast -->
+    <div class="notification-container" id="toastContainer">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="toast-alert {% if message.tags %}{{ message.tags }}{% endif %}">
+                    {% if 'success' in message.tags %}
+                        <i class="fa-solid fa-circle-check" style="color: var(--accent-success);"></i>
+                    {% elif 'warning' in message.tags %}
+                        <i class="fa-solid fa-triangle-exclamation" style="color: var(--accent-warning);"></i>
+                    {% elif 'info' in message.tags %}
+                        <i class="fa-solid fa-circle-info" style="color: var(--accent-primary);"></i>
+                    {% else %}
+                        <i class="fa-solid fa-circle-xmark" style="color: var(--accent-danger);"></i>
+                    {% endif %}
+                    <span>{{ message.message }}</span>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="logo-section">
+                <h1><i class="fa-solid fa-cubes-stacked"></i> Antrian Barang</h1>
+                <p>Sistem Manajemen Antrian Barang Simpel & Clean</p>
+            </div>
+            <div class="header-actions">
+                <div class="live-clock" id="liveClock">
+                    <i class="fa-regular fa-clock"></i> 00:00:00
+                </div>
+                {% if total_antrian > 0 %}
+                <a href="{% url 'reset_antrian' %}" class="btn-reset" onclick="return confirm('Apakah Anda yakin ingin me-reset semua antrian?')">
+                    <i class="fa-solid fa-rotate-left"></i> Reset Antrian
+                </a>
+                {% endif %}
+            </div>
+        </header>
+
+        <!-- Stats Section -->
+        <div class="stats-grid">
+            <div class="stat-card total">
+                <div class="stat-info">
+                    <h3>Total Antrian</h3>
+                    <div class="stat-value">{{ total_antrian }}</div>
+                </div>
+                <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+            </div>
+            <div class="stat-card waiting">
+                <div class="stat-info">
+                    <h3>Sedang Menunggu</h3>
+                    <div class="stat-value">{{ total_menunggu }}</div>
+                </div>
+                <div class="stat-icon"><i class="fa-solid fa-hourglass-half"></i></div>
+            </div>
+            <div class="stat-card completed">
+                <div class="stat-info">
+                    <h3>Sudah Selesai</h3>
+                    <div class="stat-value">{{ total_selesai }}</div>
+                </div>
+                <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+            </div>
+        </div>
+
+        <!-- Main Workspace -->
+        <div class="workspace-grid">
+            
+            <!-- Left Side: Active Caller & Waiting Queue List -->
+            <div class="left-column">
+                
+                <!-- Active Caller Screen -->
+                <div class="card active-caller-card">
+                    <div class="active-label">Sedang Dipanggil</div>
+                    {% if sedang_dipanggil %}
+                        <div class="active-number" id="activeNumber">A-{{ sedang_dipanggil.nomor_antrian }}</div>
+                        <div class="active-detail">
+                            <h4 id="activeName">{{ sedang_dipanggil.nama_pelanggan }}</h4>
+                            <p id="activeGoods"><i class="fa-solid fa-box-open"></i> Barang: {{ sedang_dipanggil.nama_barang }}</p>
+                            {% if sedang_dipanggil.keterangan %}
+                                <p style="font-size: 0.9rem; font-style: italic; color: #64748b;" id="activeDesc">"{{ sedang_dipanggil.keterangan }}"</p>
+                            {% endif %}
+                        </div>
+                        <div class="active-actions">
+                            <button class="btn btn-outline" onclick="panggilSuara()">
+                                <i class="fa-solid fa-volume-high"></i> Panggil Suara
+                            </button>
+                            <a href="{% url 'selesai_antrian' sedang_dipanggil.pk %}" class="btn btn-success">
+                                <i class="fa-solid fa-check"></i> Selesai Melayani
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="active-number" style="font-size: 4rem; color: var(--text-muted); text-shadow: none;">--</div>
+                        <div class="active-detail">
+                            <h4>Tidak ada antrian diproses</h4>
+                            <p>Silakan panggil antrian berikutnya di bawah ini.</p>
+                        </div>
+                        <div class="active-actions">
+                            <button class="btn btn-outline" disabled style="opacity: 0.5;">
+                                <i class="fa-solid fa-volume-high"></i> Panggil Suara
+                            </button>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Waiting Queue List -->
+                <div class="card">
+                    <div class="card-title">
+                        <i class="fa-solid fa-list-ol"></i> Daftar Antrian Menunggu
+                    </div>
+                    
+                    <div class="queue-list-container">
+                        {% if antrian_menunggu %}
+                            {% for item in antrian_menunggu %}
+                                <div class="queue-item">
+                                    <div class="queue-item-info">
+                                        <div class="queue-badge">A-{{ item.nomor_antrian }}</div>
+                                        <div class="queue-item-detail">
+                                            <h5>{{ item.nama_pelanggan }}</h5>
+                                            <p><i class="fa-solid fa-box"></i> {{ item.nama_barang }}</p>
+                                        </div>
+                                    </div>
+                                    <div class="queue-item-actions">
+                                        <a href="{% url 'proses_antrian' item.pk %}" class="action-btn btn-call" title="Panggil & Proses">
+                                            <i class="fa-solid fa-play"></i>
+                                        </a>
+                                        <a href="{% url 'hapus_antrian' item.pk %}" class="action-btn btn-delete" title="Hapus Antrian" onclick="return confirm('Hapus antrian A-{{ item.nomor_antrian }}?')">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="empty-state">
+                                <i class="fa-regular fa-folder-open"></i>
+                                <p>Antrian kosong atau semua telah diproses!</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Side: Form Add Queue & History List -->
+            <div class="right-column">
+                
+                <!-- Form Add Queue -->
+                <div class="card">
+                    <div class="card-title">
+                        <i class="fa-solid fa-user-plus"></i> Tambah Antrian Baru
+                    </div>
+                    <form method="POST" action="{% url 'dashboard' %}">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="nama_pelanggan">Nama Pelanggan</label>
+                            <input type="text" class="form-control" id="nama_pelanggan" name="nama_pelanggan" placeholder="Masukkan nama pelanggan..." required autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="nama_barang">Nama Barang</label>
+                            <input type="text" class="form-control" id="nama_barang" name="nama_barang" placeholder="Masukkan nama barang..." required autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="keterangan">Keterangan (Opsional)</label>
+                            <textarea class="form-control" id="keterangan" name="keterangan" rows="2" placeholder="Catatan tambahan..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 0.9rem;">
+                            <i class="fa-solid fa-plus"></i> Tambahkan ke Antrian
+                        </button>
+                    </form>
+                </div>
+
+                <!-- History Finished List -->
+                <div class="card">
+                    <div class="card-title">
+                        <i class="fa-solid fa-clock-rotate-left"></i> Riwayat Baru Selesai
+                    </div>
+                    
+                    <div class="history-list">
+                        {% if antrian_selesai %}
+                            {% for item in antrian_selesai %}
+                                <div class="history-item">
+                                    <div class="history-info">
+                                        <i class="fa-solid fa-circle-check" style="color: var(--accent-success);"></i>
+                                        <div>
+                                            <span class="history-number">A-{{ item.nomor_antrian }}</span>
+                                            <span class="history-text"> - {{ item.nama_pelanggan }} ({{ item.nama_barang }})</span>
+                                        </div>
+                                    </div>
+                                    <div class="history-time">{{ item.updated_at|date:"H:i" }} WIB</div>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="empty-state" style="padding: 1.5rem 1rem;">
+                                <p>Belum ada antrian yang diselesaikan hari ini.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- JavaScript code -->
+    <script>
+        // Live Clock
+        function updateClock() {
+            const clockEl = document.getElementById('liveClock');
+            if (clockEl) {
+                const now = new Date();
+                const hours = String(now.getHours()).padStart(2, '0');
+                const minutes = String(now.getMinutes()).padStart(2, '0');
+                const seconds = String(now.getSeconds()).padStart(2, '0');
+                clockEl.innerHTML = `<i class="fa-regular fa-clock"></i> ${hours}:${minutes}:${seconds}`;
+            }
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Speech synthesis for queue caller (Wow Effect for Teacher!)
+        function panggilSuara() {
+            const nomorEl = document.getElementById('activeNumber');
+            const namaEl = document.getElementById('activeName');
+            const barangEl = document.getElementById('activeGoods');
+
+            if (!nomorEl || !namaEl) return;
+
+            const nomorRaw = nomorEl.innerText.replace('A-', '');
+            const nama = namaEl.innerText;
+            const barangText = barangEl.innerText.replace(' Barang: ', '');
+
+            // Voice Text in Bahasa Indonesia
+            const teksPanggilan = `Nomor Antrian A, ${nomorRaw}. Silakan mengambil barang ${barangText}, atas nama ${nama}.`;
+
+            if ('speechSynthesis' in window) {
+                // Cancel any ongoing speaking
+                window.speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(teksPanggilan);
+                utterance.lang = 'id-ID'; // Indonesian voice
+                utterance.rate = 0.95; // Speaking speed
+                utterance.pitch = 1; // Speaking pitch
+
+                // Attempt to find an Indonesian voice
+                const voices = window.speechSynthesis.getVoices();
+                const idVoice = voices.find(voice => voice.lang.includes('id') || voice.lang.includes('ID'));
+                if (idVoice) {
+                    utterance.voice = idVoice;
+                }
+
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert("Browser Anda tidak mendukung fitur panggilan suara otomatis (Web Speech API).");
+            }
+        }
+
+        // Auto dismiss notifications after 4 seconds
+        document.addEventListener('DOMContentLoaded', () => {
+            const toasts = document.querySelectorAll('.toast-alert');
+            toasts.forEach(toast => {
+                setTimeout(() => {
+                    toast.style.animation = 'fadeOut 0.4s ease-out forwards';
+                    setTimeout(() => {
+                        toast.remove();
+                    }, 400);
+                }, 4000);
+            });
+
+            // Trigger sound call automatically if it's newly processed!
+            // We can detect if redirect came from 'proses_antrian' by looking at the page toast message
+            const hasInfoToast = Array.from(toasts).some(t => t.classList.contains('info'));
+            if (hasInfoToast) {
+                // Wait slightly for page load before speaking
+                setTimeout(() => {
+                    panggilSuara();
+                }, 800);
+            }
+        });
+    </script>
+</body>
+</html>
